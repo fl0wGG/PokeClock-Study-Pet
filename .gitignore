@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.miora
+*.png
+!docs/*.png
+build/
+dist/
+data/
+*.spec.bak
+.qa/
+.venv/
+env/
+.idea/
+.vscode/

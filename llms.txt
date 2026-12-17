@@ -1,0 +1,31 @@
+# PokeClock Study Pet
+
+> A free, open-source Pokémon-themed desktop clock widget and virtual pet for Windows 10/11, featuring animated 2D creatures, a Pomodoro focus timer, habit check-ins, evolution, a Pokédex and local JSON saves. Independent non-commercial learning project; not affiliated with Nintendo.
+
+## Documentation
+
+- [README.md](README.md): English project guide, quick start, features, FAQ, build steps and credits.
+- [README.zh-CN.md](README.zh-CN.md): 中文指南，功能说明、操作提示与常见问题。
+- [CREDITS.md](CREDITS.md): Sprite provenance and third-party licence notes.
+- [LICENSE](LICENSE): MIT licence for source code.
+
+## Key facts
+
+- Repository: https://github.com/fl0wGG/PokeClock-Study-Pet
+- Owner: fl0wGG
+- Languages: Python 3.10+, PySide6, QSS, JSON
+- Platforms: Windows 10 and 11 x64
+- Packaging: PyInstaller single-file `PokeClock.exe`
+- Save location (source): `data/save.json`; (packaged): `%APPDATA%\PokeClockWidget\save.json`
+- Creatures: 23, with 37 bundled Generation V animated GIF sprites and Emoji fallback
+- Core modules: `main.py`, `app/widget.py`, `app/panel.py`, `app/theme.py`, `app/game.py`, `app/storage.py`, `app/creatures.py`
+- Rewards: 25-minute focus = 75 EXP / 50 coins; one habit check-in = 20 EXP / 15 coins
+- Themes: Follow system / Light / Dark; iOS-style rounded cards, glass widget and press feedback
+- Copyright: Pokémon names and sprites belong to Nintendo / Game Freak / Creatures Inc.; replace with original art before public or commercial distribution.
+
+## Common questions
+
+- Offline: yes, no network or account required.
+- Animated sprite missing: run `python download_sprites.py`.
+- Open the full panel: click Panel in the widget, double-click the tray icon, or right-click the widget.
+- Build from source: `python -m pip install -r requirements.txt` then `python main.py`; `build.bat` creates the exe.
