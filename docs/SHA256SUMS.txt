@@ -1,2 +1,2 @@
-# SHA-256 checksums for local PyInstaller build
-5368d94af821cc4b342e63e82689aefc495e1f76e50e06b2d05d714e44886e46  PokeClock.exe
+# SHA-256 checksum for v2 PokeClock.exe
+663965c5864b6f7e9475d88a05e3d9bc4e72cc7bf9dea4566899231869f6cd91  PokeClock.exe
