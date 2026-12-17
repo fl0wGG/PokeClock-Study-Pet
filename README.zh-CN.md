@@ -4,7 +4,7 @@
 
 [English guide](README.md) · [GitHub 仓库](https://github.com/fl0wGG/PokeClock-Study-Pet)
 
-> 本项目为独立非商业学习演示。Pokémon / 神奇宝贝名称及内置 Gen‑V 精灵 GIF 素材版权归 Nintendo / Game Freak / Creatures 等权利人所有。公开分发前请替换为原创形象，详见[版权与素材来源](#版权与素材来源)。
+> 本项目为独立非商业学习演示。Pokémon / 神奇宝贝名称及内置 Gen‑V 精灵 GIF 素材版权归 Nintendo / Game Freak / Creatures 等权利人所有。公开分发前请替换为原创形象，详见[版权与素材来源](#版权与素材来源)与[原创精灵 GIF 素材说明](docs/ORIGINAL_SPRITES.md)（含技术规格、槽位对照表、替换步骤和授权模板）。
 
 ---
 

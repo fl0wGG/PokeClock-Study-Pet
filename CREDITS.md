@@ -23,3 +23,5 @@ PokeClock Study Pet source code is released under the [MIT License](LICENSE). It
 1. Replace every GIF in `assets/sprites/` with original character art (sequence frames or GIF); rendering code needs no change.
 2. Rename creatures and update `app/creatures.py`, both READMEs, `llms.txt` and in-app text.
 3. Obtain written permission from rights holders if you intend to keep any protected names or images.
+
+See [docs/ORIGINAL_SPRITES.md](docs/ORIGINAL_SPRITES.md) for the complete original-sprite guide: technical specs (96×96 transparent looping GIF), the 23-creature / 37-slot mapping table, step-by-step replacement, a verification script, and CC0 / CC BY attribution templates.

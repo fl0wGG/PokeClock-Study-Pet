@@ -6,7 +6,7 @@
 
 [Download for Windows x64](https://github.com/fl0wGG/PokeClock-Study-Pet/releases/download/v1.0.0/PokeClock.exe) · [Build from source](#build-from-source) · [fl0wGG/PokeClock-Study-Pet](https://github.com/fl0wGG/PokeClock-Study-Pet)
 
-> **Legal note:** This project is an independent, non-commercial learning demo. Pokémon names and the bundled Gen‑V sprite GIFs are copyrighted by Nintendo / Game Freak / Creatures Inc. Replace `assets/sprites/` with original art before any public or commercial distribution. See [Copyright and credits](#copyright-and-credits).
+> **Legal note:** This project is an independent, non-commercial learning demo. Pokémon names and the bundled Gen‑V sprite GIFs are copyrighted by Nintendo / Game Freak / Creatures Inc. Replace `assets/sprites/` with original art before any public or commercial distribution. See [Copyright and credits](#copyright-and-credits) and the [Original Sprite Guide](docs/ORIGINAL_SPRITES.md) for the full replacement spec, sprite-slot table and licence templates.
 
 ---
 
