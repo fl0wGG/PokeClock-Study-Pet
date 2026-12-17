@@ -33,7 +33,13 @@ Twenty-three creatures are available: Pikachu, Raichu, Eevee, Squirtle, Bulbasau
 
 ### Focus, check in, evolve
 
-The **Focus** page offers a Pomodoro timer, a countdown and a stopwatch. A completed 25-minute session grants **75 EXP and 50 coins**. Habit check-ins (study, exercise, water, early sleep, or your own tasks) grant **20 EXP and 15 coins** and track consecutive days. Spend coins to unlock new creatures, feed them, and complete achievements such as Focus Rookie, Seven-Day Streak and Pokédex Collector.
+The **Focus** page offers a Pomodoro timer, a countdown and a stopwatch. A completed 25-minute session grants **75 EXP and 50 coins**. Habit check-ins (study, exercise, water, early sleep, or your own tasks) grant **20 EXP and 15 coins** and track consecutive days. **All creatures are available from the start — no coins needed to choose a partner.** Spend coins on feeding and other raising actions, and complete achievements such as Focus Rookie, Seven-Day Streak and Pokédex Collector.
+
+### Let creatures roam your desktop (v2)
+
+Switch from the floating clock to **Desktop Pet Mode** with one click. Creatures leave the widget and walk around your desktop: idle, walk, rest, play, sleep, follow your cursor, return near the widget, or celebrate when you finish a focus session or check-in. Choose activity bounds — **widget only / near the widget / a custom rectangle / the whole desktop** — and adjust size, opacity, top-most, auto-return and the number of simultaneous pets (1–8). Pets are mouse-transparent by default: clicks pass straight through to whatever is underneath, and only the creature's body reacts to hover and clicks. Right-click a pet for a quick menu, or drag it to a new spot. Creatures in study mode reduce their wandering while you focus. Everything — partner, positions, bounds, size and mode — is saved locally and restored on restart.
+
+See the [v2 iteration notes](docs/ITERATION_V2.md) for the full feature list, data model and implementation details.
 
 [![PokeClock control panel with iOS-style light theme](docs/panel-light.png)](docs/panel-light.png)
 [![PokeClock control panel in dark theme](docs/panel-dark.png)](docs/panel-dark.png)

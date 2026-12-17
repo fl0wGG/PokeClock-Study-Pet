@@ -26,7 +26,7 @@ def default_data():
             "stage": 1,
         }
     return {
-        "version": 1,
+        "version": 2,
         "settings": {
             "use24h": True,
             "font_family": "Microsoft YaHei",
@@ -41,6 +41,21 @@ def default_data():
             "widget_pos": [80, 80],
             "work_minutes": 25,
             "break_minutes": 5,
+            # ---- v2 桌面宠物 ----
+            "pet_mode": "widget",          # widget | desk：时钟挂件 / 桌面宠物
+            "pet_area": "near",            # widget | near | rect | desktop
+            "pet_rect": [80, 120, 900, 620],
+            "pet_size": 96,
+            "pet_opacity": 95,
+            "pet_top": True,
+            "pet_paused": False,
+            "pet_hide_widget": False,
+            "pet_auto_return": True,
+            "pet_follow_mouse": False,
+            "pet_avoid_windows": True,
+            "pet_max": 3,
+            "pet_ids": ["pikachu"],        # 同时在桌面的精灵
+            "pet_positions": {},           # cid -> [x, y]
         },
         "player": {"coins": 120, "total_exp": 0, "selected": "pikachu"},
         "creatures": creatures,
@@ -91,6 +106,15 @@ class Storage:
         for key, value in defaults["tools"].items():
             if key not in self.data["tools"]:
                 self.data["tools"][key] = value
+        # v2：桌面宠物设置补全 + 数据规整
+        s = self.data["settings"]
+        if not isinstance(s.get("pet_ids"), list) or not s["pet_ids"]:
+            s["pet_ids"] = [self.data["player"].get("selected", "pikachu")]
+        s["pet_ids"] = [cid for cid in s["pet_ids"] if cid in self.data["creatures"]][
+            :int(s.get("pet_max", 3) or 3)]
+        if not isinstance(s.get("pet_positions"), dict):
+            s["pet_positions"] = {}
+        self.data["version"] = defaults["version"]
 
     def save(self):
         tmp = self.path + ".tmp"

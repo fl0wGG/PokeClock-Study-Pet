@@ -63,10 +63,11 @@ class BarChart(QWidget):
 
 
 class MainPanel(QWidget):
-    def __init__(self, storage, widget, parent=None):
+    def __init__(self, storage, widget, pet_manager=None, parent=None):
         super().__init__(parent)
         self.storage = storage
         self.widget = widget
+        self.pet_manager = pet_manager
         self.setObjectName("panel")
         self.setWindowTitle("神奇宝贝桌面时钟 · 控制台")
         self.dark = resolve_dark(self.storage.settings.get("theme", "system"))
@@ -267,7 +268,85 @@ class MainPanel(QWidget):
         self.btn_theme.setObjectName("secondary")
         self.btn_theme.clicked.connect(self._toggle_theme)
         grid.addWidget(self.btn_theme, 8, 1)
-        grid.setRowStretch(9, 1)
+
+        # ---- v2 桌面宠物模式 ----
+        line = QLabel("─" * 12 + "  桌面宠物模式  " + "─" * 12)
+        line.setAlignment(Qt.AlignCenter)
+        line.setObjectName("hint")
+        grid.addWidget(line, 9, 0, 1, 2)
+
+        self.btn_mode = QPushButton("")
+        self.btn_mode.clicked.connect(self._toggle_pet_mode)
+        grid.addWidget(self.btn_mode, 10, 0)
+
+        self.cb_area = QComboBox()
+        self.cb_area.addItems(["仅挂件区域", "挂件附近", "指定矩形区域", "整个桌面"])
+        self.cb_area.setCurrentIndex(
+            {"widget": 0, "near": 1, "rect": 2, "desktop": 3}.get(
+                s.get("pet_area", "near"), 1))
+        self.cb_area.currentIndexChanged.connect(self._on_pet_area)
+        grid.addWidget(self._row("活动范围", self.cb_area), 10, 1)
+
+        self.sp_pet_size = QSpinBox()
+        self.sp_pet_size.setRange(48, 160)
+        self.sp_pet_size.setValue(int(s.get("pet_size", 96)))
+        self.sp_pet_size.valueChanged.connect(self._on_pet_size)
+        grid.addWidget(self._row("精灵大小", self.sp_pet_size), 11, 0)
+
+        self.sl_pet_opacity = QSlider(Qt.Horizontal)
+        self.sl_pet_opacity.setRange(20, 100)
+        self.sl_pet_opacity.setValue(int(s.get("pet_opacity", 95)))
+        self.sl_pet_opacity.valueChanged.connect(self._on_pet_opacity)
+        grid.addWidget(self._row("精灵透明度 %", self.sl_pet_opacity), 11, 1)
+
+        self.sp_pet_max = QSpinBox()
+        self.sp_pet_max.setRange(1, 8)
+        self.sp_pet_max.setValue(int(s.get("pet_max", 3)))
+        self.sp_pet_max.valueChanged.connect(self._on_pet_max)
+        grid.addWidget(self._row("精灵数量上限", self.sp_pet_max), 12, 0)
+
+        self.cb_rect = QPushButton("设置矩形区域")
+        self.cb_rect.setObjectName("secondary")
+        self.cb_rect.clicked.connect(self._on_pet_rect)
+        grid.addWidget(self._row("自定义区域", self.cb_rect), 12, 1)
+
+        self.ck_pet_top = QCheckBox("精灵置顶")
+        self.ck_pet_top.setChecked(bool(s.get("pet_top", True)))
+        self.ck_pet_top.stateChanged.connect(self._on_pet_top)
+        grid.addWidget(self.ck_pet_top, 13, 0)
+
+        self.ck_pet_pause = QCheckBox("暂停活动")
+        self.ck_pet_pause.setChecked(bool(s.get("pet_paused", False)))
+        self.ck_pet_pause.stateChanged.connect(self._on_pet_paused)
+        grid.addWidget(self.ck_pet_pause, 13, 1)
+
+        self.ck_pet_return = QCheckBox("自动回位")
+        self.ck_pet_return.setChecked(bool(s.get("pet_auto_return", True)))
+        self.ck_pet_return.stateChanged.connect(lambda v: self._set_setting("pet_auto_return", bool(v)))
+        grid.addWidget(self.ck_pet_return, 14, 0)
+
+        self.ck_pet_follow = QCheckBox("跟随鼠标")
+        self.ck_pet_follow.setChecked(bool(s.get("pet_follow_mouse", False)))
+        self.ck_pet_follow.stateChanged.connect(self._on_pet_follow)
+        grid.addWidget(self.ck_pet_follow, 14, 1)
+
+        self.ck_pet_avoid = QCheckBox("避开活动窗口")
+        self.ck_pet_avoid.setChecked(bool(s.get("pet_avoid_windows", True)))
+        self.ck_pet_avoid.stateChanged.connect(lambda v: self._set_setting("pet_avoid_windows", bool(v)))
+        grid.addWidget(self.ck_pet_avoid, 15, 0)
+
+        self.ck_hide_widget = QCheckBox("宠物模式隐藏时钟")
+        self.ck_hide_widget.setChecked(bool(s.get("pet_hide_widget", False)))
+        self.ck_hide_widget.stateChanged.connect(self._on_hide_widget)
+        grid.addWidget(self.ck_hide_widget, 15, 1)
+
+        tip2 = QLabel("精灵默认鼠标穿透，不影响其他软件；只有鼠标移到精灵身上才会接收点击。"
+                      "右键精灵可打开快捷菜单。")
+        tip2.setObjectName("hint")
+        tip2.setWordWrap(True)
+        grid.addWidget(tip2, 16, 0, 1, 2)
+        grid.setRowStretch(17, 1)
+        self._update_mode_button()
         self.tabs.addTab(page, "时钟")
 
     def _on_time_format(self, idx):
@@ -316,6 +395,87 @@ class MainPanel(QWidget):
         self.storage.settings["widget_pos"] = [80, 80]
         self.widget.move(80, 80)
         self._settings_changed()
+
+    # ---------- 桌面宠物设置 ----------
+    def _update_mode_button(self):
+        if hasattr(self, "btn_mode"):
+            desk = self.storage.settings.get("pet_mode") == "desk"
+            self.btn_mode.setText("🐾 桌面宠物模式" if desk else "🕐 时钟挂件模式")
+            self.btn_mode.setObjectName("secondary" if desk else "")
+            self.btn_mode.setStyle(self.btn_mode.style())
+
+    def _toggle_pet_mode(self):
+        if self.pet_manager is None:
+            return
+        self.pet_manager.toggle_mode()
+        self._update_mode_button()
+        self.notify("已切换到" + ("桌面宠物模式" if self.storage.settings.get("pet_mode") == "desk"
+                                 else "时钟挂件模式"))
+
+    def _pet_apply(self):
+        if self.pet_manager is not None:
+            self.pet_manager.apply_settings()
+        self.save()
+
+    def _on_pet_area(self, idx):
+        self.storage.settings["pet_area"] = ["widget", "near", "rect", "desktop"][idx]
+        self._pet_apply()
+
+    def _on_pet_size(self, val):
+        self.storage.settings["pet_size"] = val
+        self._pet_apply()
+
+    def _on_pet_opacity(self, val):
+        self.storage.settings["pet_opacity"] = val
+        self._pet_apply()
+
+    def _on_pet_max(self, val):
+        self.storage.settings["pet_max"] = val
+        if self.pet_manager is not None:
+            self.pet_manager.sync()
+        self.save()
+
+    def _on_pet_top(self, state):
+        self.storage.settings["pet_top"] = bool(state)
+        self._pet_apply()
+
+    def _on_pet_paused(self, state):
+        if self.pet_manager is not None:
+            self.pet_manager.set_paused(bool(state))
+        else:
+            self.storage.settings["pet_paused"] = bool(state)
+            self.save()
+
+    def _on_pet_follow(self, state):
+        if self.pet_manager is not None:
+            self.pet_manager.set_follow(bool(state))
+        else:
+            self.storage.settings["pet_follow_mouse"] = bool(state)
+            self.save()
+
+    def _on_hide_widget(self, state):
+        self.storage.settings["pet_hide_widget"] = bool(state)
+        if self.pet_manager is not None:
+            self.pet_manager.sync()
+        self.save()
+
+    def _on_pet_rect(self):
+        from PySide6.QtWidgets import QInputDialog
+        r = self.storage.settings.get("pet_rect", [80, 120, 900, 620])
+        text, ok = QInputDialog.getText(
+            self, "指定矩形区域", "输入 left, top, width, height：",
+            text="%d, %d, %d, %d" % tuple(r))
+        if not ok:
+            return
+        try:
+            vals = [int(x.strip()) for x in text.split(",")]
+            if len(vals) != 4 or vals[2] < 200 or vals[3] < 200:
+                raise ValueError
+            self.storage.settings["pet_rect"] = vals
+            self.save()
+            self.notify("活动区域已设为：" + str(vals))
+        except Exception:
+            self.notify("格式不对，请用：left, top, width, height（宽高至少 200）")
 
     # ---------- 专注 ----------
     def _build_focus_page(self):
@@ -389,6 +549,8 @@ class MainPanel(QWidget):
         mode = self.cb_focus_mode.currentText()
         self.focus_running = True
         self.widget.set_state("study")
+        if self.pet_manager is not None:
+            self.pet_manager.set_state("study")
         if mode == "正计时":
             self.focus_total = 0
             self.focus_left = 0
@@ -406,6 +568,8 @@ class MainPanel(QWidget):
         self.focus_timer.stop()
         self.btn_start.setEnabled(True)
         self.widget.set_state("rest")
+        if self.pet_manager is not None:
+            self.pet_manager.set_state("rest")
         self.notify("已暂停，休息一下吧。")
 
     def _focus_reset(self):
@@ -419,6 +583,8 @@ class MainPanel(QWidget):
         self.lbl_focus.setText(self._fmt_time(self.focus_left))
         self.bar_focus.setValue(0)
         self.widget.set_state("idle")
+        if self.pet_manager is not None:
+            self.pet_manager.set_state("idle")
 
     def _focus_tick(self):
         mode = self.cb_focus_mode.currentText()
@@ -445,6 +611,8 @@ class MainPanel(QWidget):
             cid = self.storage.player["selected"]
             creature = CREATURE_MAP[cid]
             self.widget.say("专注完成！+%d EXP，+%d 金币！" % (exp, coins), 6)
+            if self.pet_manager is not None:
+                self.pet_manager.celebrate()
             self.notify("专注完成！+%d 经验，+%d 金币" % (exp, coins))
             evolved = game.check_evolution(self.storage.data, cid)
             if evolved:
@@ -459,6 +627,8 @@ class MainPanel(QWidget):
             self.focus_total = int(self.sp_work.value()) * 60
             self.notify("休息结束，准备下一轮专注吧！")
             self.widget.set_state("idle")
+            if self.pet_manager is not None:
+                self.pet_manager.set_state("idle")
         self.focus_left = self.focus_total
         self.lbl_focus.setText(self._fmt_time(self.focus_left))
         self.bar_focus.setValue(0)
@@ -525,6 +695,8 @@ class MainPanel(QWidget):
         exp, coins, streak = result
         cid = self.storage.player["selected"]
         self.widget.say("打卡成功！连续 %d 天，+%d 经验！" % (streak, exp), 5)
+        if self.pet_manager is not None:
+            self.pet_manager.celebrate()
         game.check_evolution(self.storage.data, cid)
         self.save()
         self.refresh_all()
@@ -559,15 +731,21 @@ class MainPanel(QWidget):
         v.addWidget(self.list_dex)
 
         h2 = QHBoxLayout()
-        select = QPushButton("选为伙伴")
-        select.clicked.connect(self._select_creature)
-        unlock = QPushButton("解锁 (200 金币)")
-        unlock.clicked.connect(self._unlock_creature)
-        h2.addWidget(select)
-        h2.addWidget(unlock)
+        self.btn_partner = QPushButton("选择为伙伴")
+        self.btn_partner.clicked.connect(self._select_creature)
+        self.btn_preview = QPushButton("预览互动")
+        self.btn_preview.setObjectName("secondary")
+        self.btn_preview.clicked.connect(self._preview_creature)
+        self.btn_desk = QPushButton("加入桌面")
+        self.btn_desk.setObjectName("secondary")
+        self.btn_desk.clicked.connect(self._toggle_desk_pet)
+        h2.addWidget(self.btn_partner)
+        h2.addWidget(self.btn_preview)
+        h2.addWidget(self.btn_desk)
         v.addLayout(h2)
         self.lbl_dex_info = QLabel("")
         self.lbl_dex_info.setObjectName("hint")
+        self.lbl_dex_info.setWordWrap(True)
         v.addWidget(self.lbl_dex_info)
         self.tabs.addTab(page, "图鉴")
 
@@ -588,12 +766,18 @@ class MainPanel(QWidget):
             if keyword and keyword not in (c["name"] + c["en"] + c["kind"]).lower():
                 continue
             chain = " → ".join(c["emojis"])
+            partner = "★伙伴 " if self.storage.player.get("selected") == c["id"] else ""
             mark = "★" if got else "☆"
-            self.list_dex.addItem("%s %s (%s) ｜ Lv.%d ｜ 亲密 %d ｜ 阶段 %d ｜ %s" % (
-                mark, c["name"], c["kind"], st["level"], st["affinity"], st["stage"], chain))
-        self.lbl_dex_info.setText("已获得 %d / %d ｜ 成就：%s" % (
-            obtained_count, len(CREATURES),
-            "、".join(self.storage.data["dex"]["achievements"]) or "暂无"))
+            on_desk = "🖥" if c["id"] in self.storage.settings.get("pet_ids", []) else ""
+            self.list_dex.addItem("%s%s%s %s (%s) ｜ Lv.%d ｜ 亲密 %d ｜ 阶段 %d ｜ %s" % (
+                partner, mark, on_desk, c["name"], c["kind"],
+                st["level"], st["affinity"], st["stage"], chain))
+        self.lbl_dex_info.setText(
+            "已获得 %d / %d ｜ 全部精灵均可直接选择，无金币门槛；未获得也可预览互动。\n"
+            "★伙伴=当前伙伴  ★=已获得  ☆=未获得  🖥=已在桌面  ｜ 成就：%s" % (
+                obtained_count, len(CREATURES),
+                "、".join(self.storage.data["dex"]["achievements"]) or "暂无"))
+        self._update_dex_buttons()
 
     def _selected_creature(self):
         row = self.list_dex.currentRow()
@@ -614,37 +798,103 @@ class MainPanel(QWidget):
             items.append(c)
         return items[row] if row < len(items) else None
 
+    def _update_dex_buttons(self):
+        c = self._selected_creature()
+        if not c:
+            self.btn_partner.setText("选择为伙伴")
+            self.btn_partner.setEnabled(False)
+            self.btn_preview.setEnabled(False)
+            self.btn_desk.setEnabled(False)
+            self.btn_desk.setText("加入桌面")
+            return
+        self.btn_partner.setEnabled(True)
+        self.btn_preview.setEnabled(True)
+        self.btn_desk.setEnabled(True)
+        self.btn_partner.setText(
+            "已是伙伴" if self.storage.player.get("selected") == c["id"] else "选择为伙伴")
+        self.btn_desk.setText(
+            "移出桌面" if c["id"] in self.storage.settings.get("pet_ids", []) else "加入桌面")
+
     def _select_creature(self):
         c = self._selected_creature()
         if not c:
             self.notify("请先选择一只精灵")
             return
-        if not self.storage.data["creatures"][c["id"]].get("obtained"):
-            self.notify("这只精灵还未获得，请先解锁")
-            return
+        already = self.storage.player.get("selected") == c["id"]
         self.storage.player["selected"] = c["id"]
-        game.unlock(self.storage.data, c["id"])
+        game.unlock(self.storage.data, c["id"])  # 选中即登记图鉴，不消耗金币
+        game.check_achievements(self.storage.data)
         self.save()
         self.refresh_all()
+        self.widget.apply_settings()
         self.widget.say("你好呀，我是" + c["name"] + "！", 4)
-        self.notify("伙伴已切换为：" + c["name"])
+        if self.pet_manager is not None:
+            self.pet_manager.sync()
+        self.notify(("伙伴仍是：" if already else "伙伴已切换为：") + c["name"])
 
-    def _unlock_creature(self):
+    def _preview_creature(self):
+        """未获得精灵也可预览动画与台词、试听互动。"""
         c = self._selected_creature()
         if not c:
             return
-        if self.storage.data["creatures"][c["id"]].get("obtained"):
-            self.notify("已经拥有这只精灵啦")
+        from PySide6.QtWidgets import QDialog, QDialogButtonBox
+        from PySide6.QtCore import QSize
+        dlg = QDialog(self)
+        dlg.setWindowTitle("预览 · " + c["name"])
+        dlg.setStyleSheet(build_qss(self.dark))
+        lay = QVBoxLayout(dlg)
+        lab = QLabel()
+        lab.setAlignment(Qt.AlignCenter)
+        lab.setFixedSize(160, 160)
+        pid = sprite_id(c, self.storage.data["creatures"][c["id"]]["stage"])
+        path = sprite_path(pid) if pid is not None else ""
+        movie = None
+        if path and os.path.exists(path):
+            movie = QMovie(path)
+            if movie.isValid():
+                movie.setScaledSize(QSize(150, 150))
+                lab.setMovie(movie)
+                movie.start()
+        if movie is None:
+            lab.setText(stage_emoji(c, self.storage.data["creatures"][c["id"]]["stage"]))
+            lab.setStyleSheet("font-size:96px;")
+        lay.addWidget(lab, 0, Qt.AlignCenter)
+        got = self.storage.data["creatures"][c["id"]].get("obtained")
+        line = random.choice(lines_for(c, "click"))
+        info = QLabel("%s (%s) ｜ %s ｜ Lv.%d ｜ 亲密度 %d\n「%s」\n%s" % (
+            c["name"], c["en"], c["kind"],
+            self.storage.data["creatures"][c["id"]]["level"],
+            self.storage.data["creatures"][c["id"]]["affinity"],
+            line,
+            "已登记图鉴" if got else "未获得 · 但可直接选为伙伴并互动"))
+        info.setWordWrap(True)
+        info.setAlignment(Qt.AlignCenter)
+        lay.addWidget(info)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok)
+        bb.accepted.connect(dlg.accept)
+        lay.addWidget(bb)
+        dlg.resize(320, 300)
+        dlg.exec()
+
+    def _toggle_desk_pet(self):
+        c = self._selected_creature()
+        if not c or self.pet_manager is None:
             return
-        if game.spend_coins(self.storage.data, 200):
-            game.unlock(self.storage.data, c["id"])
-            game.award(self.storage.data, "dex10", "图鉴 collector")
-            game.check_achievements(self.storage.data)
-            self.save()
-            self.refresh_all()
-            self.notify("成功解锁：" + c["name"])
+        ids = self.storage.settings.get("pet_ids", [])
+        if c["id"] in ids:
+            self.pet_manager.remove_pet(c["id"])
+            self.notify("已把 " + c["name"] + " 从桌面移出")
         else:
-            self.notify("金币不足，先去专注或打卡赚金币吧")
+            ok = self.pet_manager.add_pet(c["id"])
+            if not ok:
+                self.notify("桌面精灵已达数量上限，请先在时钟页调高上限")
+            else:
+                self.storage.settings["pet_mode"] = "desk"
+                self.pet_manager.sync()
+                self.widget.say(c["name"] + " 来桌面陪你啦！", 4)
+                self.notify("已把 " + c["name"] + " 放到桌面")
+        self.refresh_dex()
+        self.refresh_stats()
 
     # ---------- 养成 ----------
     def _build_raise_page(self):

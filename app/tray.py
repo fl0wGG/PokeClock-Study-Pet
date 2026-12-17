@@ -8,7 +8,7 @@ from .utils import make_tray_icon
 
 
 class Tray(QSystemTrayIcon):
-    def __init__(self, storage, widget, panel, app, parent=None):
+    def __init__(self, storage, widget, panel, app, pets=None, parent=None):
         cid = storage.player.get("selected", "pikachu")
         creature = CREATURE_MAP.get(cid, CREATURE_MAP["pikachu"])
         stage = storage.data["creatures"][cid].get("stage", 1)
@@ -17,6 +17,7 @@ class Tray(QSystemTrayIcon):
         self.widget = widget
         self.panel = panel
         self.app = app
+        self.pets = pets
         self.setToolTip("神奇宝贝桌面时钟\n左键/双击：显示面板")
 
         menu = QMenu()
@@ -24,6 +25,8 @@ class Tray(QSystemTrayIcon):
             resolve_dark(storage.settings.get("theme", "system"))))
         menu.addAction("显示 / 隐藏面板", self.toggle_panel)
         menu.addAction("显示挂件", self.show_widget)
+        menu.addAction("切换时钟 / 宠物模式", self.toggle_mode)
+        menu.addAction("显示所有精灵", self.show_pets)
         menu.addSeparator()
         menu.addAction("退出", self.app.quit)
         self.setContextMenu(menu)
@@ -45,3 +48,21 @@ class Tray(QSystemTrayIcon):
     def show_widget(self):
         self.widget.show()
         self.widget.raise_()
+
+    def toggle_mode(self):
+        if self.pets is not None:
+            self.pets.toggle_mode()
+        if hasattr(self.panel, "_update_mode_button"):
+            self.panel._update_mode_button()
+
+    def show_pets(self):
+        if self.pets is None:
+            return
+        s = self.storage.settings
+        s["pet_mode"] = "desk"
+        s["pet_hide_widget"] = False
+        for pet in self.pets.pets.values():
+            pet.setState("idle")
+            pet.show()
+        self.pets.sync()
+        self.panel._update_mode_button()

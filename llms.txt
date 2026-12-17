@@ -6,6 +6,8 @@
 
 - [README.md](README.md): English project guide, quick start, features, FAQ, build steps and credits.
 - [README.zh-CN.md](README.zh-CN.md): 中文指南，功能说明、操作提示与常见问题。
+- [docs/ITERATION_V2.md](docs/ITERATION_V2.md): v2 iteration — no coin-gated unlocking, desktop free-roaming pets, data model and rollout phases.
+- [docs/ORIGINAL_SPRITES.md](docs/ORIGINAL_SPRITES.md): How to replace third-party sprites with original art for public release.
 - [CREDITS.md](CREDITS.md): Sprite provenance and third-party licence notes.
 - [LICENSE](LICENSE): MIT licence for source code.
 
@@ -18,8 +20,10 @@
 - Packaging: PyInstaller single-file `PokeClock.exe`
 - Save location (source): `data/save.json`; (packaged): `%APPDATA%\PokeClockWidget\save.json`
 - Creatures: 23, with 37 bundled Generation V animated GIF sprites and Emoji fallback
-- Core modules: `main.py`, `app/widget.py`, `app/panel.py`, `app/theme.py`, `app/game.py`, `app/storage.py`, `app/creatures.py`
+- Core modules: `main.py`, `app/widget.py`, `app/panel.py`, `app/theme.py`, `app/game.py`, `app/storage.py`, `app/creatures.py`, `app/pet.py` (desktop pet engine)
 - Rewards: 25-minute focus = 75 EXP / 50 coins; one habit check-in = 20 EXP / 15 coins
+- Unlocking: All 23 creatures are selectable from the start; coins are never required to choose a partner (v2 removed the 200-coin unlock).
+- Desktop pets (v2): Modes = clock widget / desktop pet; activity bounds = widget / near widget / custom rectangle / whole desktop; 1–8 simultaneous pets; mouse-transparent by default; states = idle/walk/rest/play/sleep/study/celebrate/follow/return/hide; settings and positions saved in `settings.pet_*` keys (save format v2).
 - Themes: Follow system / Light / Dark; iOS-style rounded cards, glass widget and press feedback
 - Copyright: Pokémon names and sprites belong to Nintendo / Game Freak / Creatures Inc.; replace with original art before public or commercial distribution.
 

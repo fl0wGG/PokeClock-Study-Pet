@@ -282,9 +282,9 @@ class FloatingWidget(QWidget):
         p.drawRoundedRect(rect, 14, 14)
         # 指向精灵的小尖角
         tail = QPolygonF([
-            rect.center().x() - 6, rect.bottom() - 1,
-            rect.center().x() + 6, rect.bottom() - 1,
-            rect.center().x(), rect.bottom() + 7,
+            QPointF(rect.center().x() - 6, rect.bottom() - 1),
+            QPointF(rect.center().x() + 6, rect.bottom() - 1),
+            QPointF(rect.center().x(), rect.bottom() + 7),
         ])
         p.setBrush(bubble)
         p.setPen(Qt.NoPen)
@@ -394,6 +394,8 @@ class FloatingWidget(QWidget):
         menu.addAction("解锁位置" if locked else "锁定位置", self._toggle_lock)
         top = bool(self.storage.settings.get("always_on_top", True))
         menu.addAction("取消置顶" if top else "置顶显示", self._toggle_top)
+        menu.addSeparator()
+        menu.addAction("切换桌面宠物模式", lambda: self.sigQuick.emit("toggle_pet_mode"))
         menu.addSeparator()
         menu.addAction("退出", self.sigRequestQuit.emit)
         menu.exec(global_pos)
